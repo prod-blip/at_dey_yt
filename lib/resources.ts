@@ -17,6 +17,7 @@ export const featuredResource: Resource = {
   description:
     "Compare up to three ideas, test one this week, and build a 12-week plan.",
   type: "Interactive workbook",
+  downloads: [{ label: "Blank Word workbook (.docx)", href: "/downloads/12-week-workbook.docx" }],
 };
 
 export const resources: readonly Resource[] = [featuredResource];

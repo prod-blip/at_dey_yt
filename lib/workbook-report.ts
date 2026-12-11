@@ -33,6 +33,7 @@ export function makeReport(data: WorkbookData): ReportSection[] {
         ["Uncertainty", test.uncertainty],
         ["Next action", test.action],
         ["Action date", test.date],
+        ["How I’ll judge the test", test.judgment ?? ""],
         ["Result that would support the idea", test.support],
         ["Result that would weaken the idea", test.weaken],
       ],

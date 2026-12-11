@@ -1,19 +1,22 @@
 import { Plus, Trash2 } from "lucide-react";
-import { answers, filled, maxIdeas, questions, type Idea, type QuestionId, type Assessment } from "@/lib/workbook";
+import { answers, filled, hasIdeaData, maxIdeas, questions, type Idea, type QuestionId, type Assessment } from "@/lib/workbook";
 import { Field } from "./fields";
 
 type Props = {
   ideas: Idea[];
   onUpdate: (idea: Idea) => void;
   onAdd: () => void;
+  onTest: (idea: Idea) => void;
   onRemove: (idea: Idea) => void;
 };
 
-function IdeaCard({ idea, onUpdate, onRemove }: {
+function IdeaCard({ idea, onUpdate, onRemove, onTest }: {
   idea: Idea;
   onUpdate: Props["onUpdate"];
   onRemove?: () => void;
+  onTest: Props["onTest"];
 }) {
+  const started = hasIdeaData(idea);
   const assessed = Object.values(idea.assessments).filter(({ answer, evidence }) => answer && filled(evidence)).length;
 
   function setAssessment(question: QuestionId, change: Partial<Assessment>) {
@@ -37,12 +40,20 @@ function IdeaCard({ idea, onUpdate, onRemove }: {
         )}
       </div>
       <div className="idea-basics field-stack">
-        <Field id={`idea-${idea.id}-name`} label="Idea name" value={idea.name} onChange={(name) => onUpdate({ ...idea, name })} />
-        <Field id={`idea-${idea.id}-audience`} label="Who is it for?" value={idea.audience} onChange={(audience) => onUpdate({ ...idea, audience })} />
-        <Field id={`idea-${idea.id}-problem`} label="What problem does it address?" multiline compact value={idea.problem} onChange={(problem) => onUpdate({ ...idea, problem })} />
-        <Field id={`idea-${idea.id}-known`} label="What do you already know?" multiline compact value={idea.known} onChange={(known) => onUpdate({ ...idea, known })} />
+        <Field id={`idea-${idea.id}-name`} label="What might you try?" value={idea.name} onChange={(name) => onUpdate({ ...idea, name })} />
+        <details className="idea-starter">
+          <summary>Need a starting point?</summary>
+          <p>Think of the last time you did something twice, cobbled together a workaround, or helped someone who was stuck. What small thing could make that moment easier?</p>
+          <p><strong>Example</strong> · After a meeting, I copied the same decisions into three places. I could try one shared decision sheet at the next meeting.</p>
+        </details>
+        {started && <>
+          <Field id={`idea-${idea.id}-audience`} label="Who would use it?" hint="Picture one person you could speak with this week." value={idea.audience} onChange={(audience) => onUpdate({ ...idea, audience })} />
+          <Field id={`idea-${idea.id}-problem`} label="When do they get stuck?" hint="Describe the moment and what they’re trying to get done." multiline compact value={idea.problem} onChange={(problem) => onUpdate({ ...idea, problem })} />
+          <Field id={`idea-${idea.id}-known`} label="What have you seen them do already?" hint="Recall the last time. What did they try? If you only have a hunch, write what you still need to find out." multiline compact value={idea.known} onChange={(known) => onUpdate({ ...idea, known })} />
+          {filled(idea.name) && <button type="button" className="button button-outline" onClick={() => onTest(idea)}>Plan a test for this idea</button>}
+        </>}
       </div>
-      <div className="assessments">
+      {started && <div className="assessments">
         {questions.map((question) => {
           const assessment = idea.assessments[question.id];
           const id = `idea-${idea.id}-${question.id}`;
@@ -72,12 +83,12 @@ function IdeaCard({ idea, onUpdate, onRemove }: {
             </div>
           );
         })}
-      </div>
+      </div>}
     </article>
   );
 }
 
-export function LockIn({ ideas, onUpdate, onAdd, onRemove }: Props) {
+export function LockIn({ ideas, onUpdate, onAdd, onRemove, onTest }: Props) {
   return (
     <div className="idea-grid">
       {ideas.map((idea) => (
@@ -85,13 +96,14 @@ export function LockIn({ ideas, onUpdate, onAdd, onRemove }: Props) {
           key={idea.id}
           idea={idea}
           onUpdate={onUpdate}
+          onTest={onTest}
           onRemove={ideas.length > 1 ? () => onRemove(idea) : undefined}
         />
       ))}
       {ideas.length < maxIdeas && (
         <div className="add-idea">
           <button type="button" className="button button-outline" onClick={onAdd}><Plus size={19} aria-hidden="true" /> Add another idea</button>
-          <p>{maxIdeas - ideas.length} more {ideas.length === maxIdeas - 1 ? "idea" : "ideas"} to compare</p>
+          <p>Only if you’re choosing between projects.</p>
         </div>
       )}
     </div>

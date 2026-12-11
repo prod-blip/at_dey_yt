@@ -15,8 +15,8 @@ import { MeasureValue } from "./measure-value";
 import { GiveItTime } from "./give-it-time";
 
 const instructions = [
-  "Start with one idea. Use four questions to compare up to three.",
-  "Choose an idea and plan one test you can run this week.",
+  "A rough sentence is enough. You can refine it as you go.",
+  "Pick the question whose answer could change your decision. Test it this week.",
   "Commit to a small deliverable and record what happens each week.",
 ];
 
@@ -31,7 +31,7 @@ const storageLabels = {
 type StorageState = keyof typeof storageLabels;
 type Confirmation = { type: "clear" } | { type: "import"; data: WorkbookData } | { type: "remove"; idea: Idea };
 
-function downloadFile(filename: string, content: string, mime: string) {
+function downloadFile(filename: string, content: string | Blob, mime: string) {
   const url = URL.createObjectURL(new Blob([content], { type: mime }));
   const link = document.createElement("a");
   link.href = url;
@@ -204,6 +204,19 @@ export function Workbook({ title }: { title: string }) {
     }
   }
 
+  async function exportWord() {
+    const snapshot = latest.current;
+    closeMenu();
+    try {
+      const { makeWorkbookDocx } = await import("@/lib/workbook-docx");
+      const blob = await makeWorkbookDocx(title, snapshot);
+      downloadFile("my-12-week-workbook.docx", blob, blob.type);
+      inform("Word workbook downloaded.");
+    } catch {
+      inform("The Word download failed. Try again or use the blank Word workbook at the top of the page.");
+    }
+  }
+
   function exportMarkdown() {
     downloadFile("12-week-plan.md", makeMarkdown(title, latest.current), "text/markdown;charset=utf-8");
     closeMenu();
@@ -256,6 +269,7 @@ export function Workbook({ title }: { title: string }) {
           }}>
             <summary ref={toolsSummary}>Export &amp; backup <ChevronDown size={17} aria-hidden="true" /></summary>
             <div className="tools-menu-items">
+              <button type="button" onClick={exportWord}><Download size={17} aria-hidden="true" /> Download Word workbook</button>
               <button type="button" onClick={exportMarkdown}><Download size={17} aria-hidden="true" /> Download Markdown plan</button>
               <button type="button" onClick={exportBackup}><FileJson size={17} aria-hidden="true" /> Download JSON backup</button>
               <button type="button" onClick={() => {
@@ -295,7 +309,10 @@ export function Workbook({ title }: { title: string }) {
             <p className="completion">{completedCount} of {steps.length} steps complete</p>
           </div>
 
-          {active === 0 && <LockIn ideas={data.ideas} onUpdate={updateIdea} onAdd={addIdea} onRemove={(idea) => {
+          {active === 0 && <LockIn ideas={data.ideas} onUpdate={updateIdea} onAdd={addIdea} onTest={(idea) => {
+            focusStep.current = true;
+            save({ ...latest.current, selectedId: idea.id, step: 1 });
+          }} onRemove={(idea) => {
             if (hasIdeaData(idea)) setConfirm({ type: "remove", idea });
             else removeIdea(idea);
           }} />}
@@ -313,8 +330,8 @@ export function Workbook({ title }: { title: string }) {
                 {steps[active + 1]} <ArrowRight size={18} aria-hidden="true" />
               </button>
             ) : (
-              <button type="button" className="button button-yellow" onClick={exportMarkdown}>
-                <Download size={18} aria-hidden="true" /> Download plan
+              <button type="button" className="button button-yellow" onClick={exportWord}>
+                <Download size={18} aria-hidden="true" /> Download Word workbook
               </button>
             )}
           </div>

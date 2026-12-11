@@ -24,6 +24,7 @@ export type QuestionId = (typeof questions)[number]["id"];
 export type Step = 0 | 1 | 2;
 export type Assessment = { answer: (typeof answers)[number] | ""; evidence: string };
 export type Investigation = {
+  judgment?: string;
   uncertainty: string;
   action: string;
   date: string;
@@ -115,7 +116,7 @@ export function getProgress(data: WorkbookData) {
   );
   const test = selected?.investigation ? selected.investigations[selected.investigation] : undefined;
   const assessment = selected?.investigation ? selected.assessments[selected.investigation] : undefined;
-  const testComplete = Boolean(test && selected && Object.values(test).every(filled) && filled(selected.signal) &&
+  const testComplete = Boolean(test && selected && [test.uncertainty, test.action, test.date, test.support, test.weaken].every(filled) && filled(selected.signal) &&
     (assessment?.answer !== "Yes" || filled(assessment.evidence)));
   const completeWeeks = selected?.weeks.filter((week) => countWeekFields(week) === weekFields.length).length ?? 0;
   const commitmentComplete = Boolean(selected && Object.values(selected.commitment).every(filled) &&
@@ -161,7 +162,10 @@ function isIdea(value: unknown): value is Idea {
 
   return questions.every(({ id: key }) => {
     const assessment = assessments[key];
-    const draft = investigations[key];
+    const savedDraft = investigations[key];
+    if (!isRecord(savedDraft)) return false;
+    const { judgment, ...draft } = savedDraft;
+    if (judgment !== undefined && !isText(judgment)) return false;
     return hasFields(assessment, ["answer", "evidence"]) && isText(assessment.evidence) &&
       (assessment.answer === "" || answers.some((answer) => answer === assessment.answer)) &&
       hasFields(draft, ["uncertainty", "action", "date", "support", "weaken"]) && isText(draft.uncertainty) && isText(draft.action) &&

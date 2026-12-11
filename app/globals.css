@@ -215,9 +215,8 @@ svg { flex: none; }
 .choice input:focus-visible { outline: none; }
 .step-actions { display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1.35rem; flex-wrap: wrap; }
 
-.measure-layout, .commitment-layout { display: grid; align-items: start; gap: 1rem; }
-.measure-layout { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); }
-.measure-layout > :only-child { grid-column: 1 / -1; }
+.commitment-layout { display: grid; align-items: start; gap: 1rem; }
+.measure-layout { max-width: 54rem; }
 .commitment-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
 .paper-panel { padding: clamp(1rem, 2.2vw, 1.45rem); }
 .field-row, .test-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -227,9 +226,14 @@ svg { flex: none; }
 .test-prompt .prompt-context { font-size: .8rem; font-weight: 800; color: #6b4b09; margin: 0 0 .25rem; }
 .test-prompt p + p, .test-prompt h3 + p { margin-top: .35rem; }
 .brief-action { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .75rem; }
-.brief-action p { font-size: .86rem; color: var(--muted); }
-.signal-panel h3 { margin-bottom: .8rem; }
-.signal-panel .panel-note { margin-top: .8rem; }
+.brief-help summary { min-height: 44px; align-content: center; color: var(--yellow-dark); font-weight: 700; cursor: pointer; }
+.brief-help[open] { flex-basis: 100%; }
+.brief-help ol { margin: 0; padding-inline-start: 1.5rem; max-width: 65ch; }
+.brief-help li + li { margin-top: .4rem; }
+@media (min-width: 441px) {
+  .test-outcomes .field-row > .field { grid-row: span 2; grid-template-rows: subgrid; }
+  .test-outcomes .field-row { row-gap: .26rem; }
+}
 .commitment-idea { overflow-wrap: anywhere; color: var(--muted); margin-top: .2rem; }
 .signal-summary {
   display: flex; justify-content: space-between; align-items: center; gap: .25rem .8rem;
@@ -310,7 +314,7 @@ svg { flex: none; }
   .section-heading { align-items: start; flex-direction: column; margin-block: 16px 10px; }
   .idea-card-header { padding-block: .68rem; }
   .idea-card-header > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: .08rem .65rem; }
-  .measure-layout, .commitment-layout { grid-template-columns: minmax(0, 1fr); }
+  .commitment-layout { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 440px) {
   .workbook-tools { gap: .3rem .4rem; }
@@ -337,3 +341,7 @@ svg { flex: none; }
   .print-section dt { font-weight: 750; }
   .print-section dd { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
+
+.idea-starter summary { min-height: 44px; align-content: center; font-weight: 700; color: var(--yellow-dark); }
+.idea-starter p { font-size: .94rem; margin: .35rem 0 .7rem; }
+.idea-basics .button { justify-self: start; }

@@ -36,8 +36,7 @@ export function MeasureValue({ ideas, selected, onSelect, onUpdate, onCopy, onBa
   const prompt = question && assessment ? getPrompt(question.id, assessment.answer) : undefined;
 
   return (
-    <div className="measure-layout">
-      <div className="paper-panel field-stack">
+    <div className="measure-layout paper-panel field-stack">
         {named.length ? (
           <div className="field-row">
             <div className="field">
@@ -51,6 +50,7 @@ export function MeasureValue({ ideas, selected, onSelect, onUpdate, onCopy, onBa
               <label htmlFor="question-to-test">Question to investigate</label>
               <select
                 id="question-to-test"
+                aria-describedby="question-draft-help"
                 value={selected?.investigation ?? ""}
                 disabled={!selected}
                 onChange={(event) => {
@@ -62,6 +62,7 @@ export function MeasureValue({ ideas, selected, onSelect, onUpdate, onCopy, onBa
                   <option key={id} value={id}>{label} · {selected.assessments[id].answer || "Unanswered"}</option>
                 ))}
               </select>
+              <p className="field-hint" id="question-draft-help">Each question keeps its own test plan. Switch back to see your answers. The sign of value is shared across this idea’s tests.</p>
             </div>
           </div>
         ) : (
@@ -94,38 +95,53 @@ export function MeasureValue({ ideas, selected, onSelect, onUpdate, onCopy, onBa
                 compact
               />
             )}
-            <Field id="uncertainty" label="What are you still unsure about?" value={draft.uncertainty} onChange={(uncertainty) => updateInvestigation(question.id, { uncertainty })} multiline compact />
+            <Field id="uncertainty" label="What are you still unsure about?" hint="Finish this thought in your own words. This idea only works if…" value={draft.uncertainty} onChange={(uncertainty) => updateInvestigation(question.id, { uncertainty })} multiline compact />
             <div className="brief-action">
               <button type="button" className="button button-outline" onClick={() => onCopy(makeResearchBrief(selected, question.id))}>
                 <Copy size={17} aria-hidden="true" /> Copy AI research brief
               </button>
-              <p>Paste it into an AI tool you use.</p>
+              <details className="brief-help">
+                <summary>How does it work?</summary>
+                <ol>
+                  <li>Click <strong>Copy AI research brief</strong>. This copies a prompt about your idea, its audience, and the question you want to investigate.</li>
+                  <li>Paste it into ChatGPT or another AI tool. Review it, fill in any missing details, then send it.</li>
+                  <li>The prompt asks for competing products, common complaints, sources, and questions to ask real people. Use what you learn to choose your next action below.</li>
+                </ol>
+              </details>
             </div>
             <div className="test-fields">
-              <Field id="next-action" label="What will you do next?" value={draft.action} onChange={(action) => updateInvestigation(question.id, { action })} multiline compact />
-              <Field id="action-date" label="When will you do it?" type="date" value={draft.date} onChange={(date) => updateInvestigation(question.id, { date })} />
-            </div>
-            <div className="field-row">
-              <Field id="support-result" label="What result would support the idea?" value={draft.support} onChange={(support) => updateInvestigation(question.id, { support })} multiline compact />
-              <Field id="weaken-result" label="What result would weaken the idea?" value={draft.weaken} onChange={(weaken) => updateInvestigation(question.id, { weaken })} multiline compact />
+              <Field id="next-action" label="How will you test this idea?" value={draft.action} onChange={(action) => updateInvestigation(question.id, { action })} multiline compact />
+              <Field id="action-date" label="When will you start the test?" type="date" value={draft.date} onChange={(date) => updateInvestigation(question.id, { date })} />
             </div>
           </>
         )}
-      </div>
-      {selected && (
-        <div className="signal-panel paper-panel">
-          <h3>Choose one signal of value</h3>
+        {selected && (
           <Field
             id="value-signal"
-            label="What will people do or say if it’s useful?"
-            hint="For an app, watch for people returning without a reminder. For a YouTube channel, listen for viewers describing how they used a resource."
+            label="What would people do or say if this helped them?"
+            hint="Pick one sign you can watch for across the 12 weeks. For example, someone uses your checklist again without a reminder."
             value={selected.signal}
             onChange={(signal) => onUpdate({ ...selected, signal })}
             multiline
+            compact
           />
-          <p className="panel-note">Track activity, such as features shipped or videos published, in the weekly log.</p>
-        </div>
-      )}
+        )}
+        {question && draft && (
+          <div className="test-outcomes field-stack">
+            <Field
+              id="test-judgment"
+              label="How will you judge this test?"
+              hint="Optional. Describe how you’ll collect evidence, such as checking a shared sheet a week later. Then record which results would change your confidence."
+              value={draft.judgment ?? ""}
+              onChange={(judgment) => updateInvestigation(question.id, { judgment })}
+              multiline
+            />
+            <div className="field-row">
+              <Field id="support-result" label="What result would give you more confidence?" value={draft.support} onChange={(support) => updateInvestigation(question.id, { support })} multiline compact />
+              <Field id="weaken-result" label="What result would give you less confidence?" value={draft.weaken} onChange={(weaken) => updateInvestigation(question.id, { weaken })} multiline compact />
+            </div>
+          </div>
+        )}
     </div>
   );
 }
